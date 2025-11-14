@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SA Science Joke AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.1.2/dist/axios.min.js"></script>
+    <script src="https://unpkg.com/typewriter-effect@latest/dist/core.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 50px 40px;
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1em;
+            text-align: center;
+        }
+
+        .chat-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 15px;
+            min-height: 100px;
+            max-height: 500px;
+            overflow-y: auto;
+            transition: min-height 0.5s ease;
+        }
+
+        .chat-container.has-messages {
+            min-height: 300px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            text-align: right;
+        }
+
+        .user-message .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 18px 18px 5px 18px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .ai-message .message-content {
+            background: white;
+            color: #333;
+            display: inline-block;
+            padding: 15px 20px;
+            border-radius: 18px 18px 18px 5px;
+            max-width: 80%;
+            word-wrap: break-word;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            line-height: 1.6;
+        }
+
+        .input-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 25px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-hint {
+            color: #888;
+            font-size: 0.85em;
+            padding-left: 20px;
+            font-style: italic;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        #user-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .send-btn:active {
+            transform: translateY(0);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .send-icon {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .loading-dots {
+            display: inline-block;
+            padding: 10px 20px;
+        }
+
+        .loading-dots span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            margin: 0 3px;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .loading-dots span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .loading-dots span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes bounce {
+            0%, 80%, 100% {
+                transform: scale(0);
+            }
+            40% {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔬 SA Science Joke AI 🇿🇦</h1>
+        <p class="subtitle">Ask me to generate South African science jokes!</p>
+
+        <div class="chat-container" id="chat-container">
+        </div>
+
+        <div class="input-container">
+            <div class="input-row">
+                <input 
+                    type="text" 
+                    id="user-input" 
+                    placeholder="Type your prompt here..."
+                    autocomplete="off"
+                />
+                <button class="send-btn" id="send-btn" onclick="sendMessage()">
+                    <svg class="send-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                    </svg>
+                </button>
+            </div>
+            <p class="input-hint">e.g., "Tell me a joke about load shedding"</p>
+        </div>
+
+        <footer>
+            <p>This project was coded by <a href="https://www.linkedin.com/in/buhle-damane/" target="_blank" style="color: #667eea; text-decoration: none; font-weight: 600;">Buhle Damane</a>, is open-sourced on <a href="https://github.com/yourusername/sa-science-jokes" target="_blank" style="color: #667eea; text-decoration: none; font-weight: 600;">Github</a> and deployed on <a href="https://github.com/BuhleDamane" target="_blank" style="color: #667eea; text-decoration: none; font-weight: 600;">Netlify</a>.</p>
+        </footer>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chat-container');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+
+        userInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        function addMessage(content, isUser) {
+            chatContainer.classList.add('has-messages');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            if (isUser) {
+                contentDiv.textContent = content;
+            } else {
+                contentDiv.id = 'ai-response-' + Date.now();
+            }
+            
+            messageDiv.appendChild(contentDiv);
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            return contentDiv;
+        }
+
+        function addLoadingIndicator() {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai-message';
+            messageDiv.id = 'loading-indicator';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+            
+            messageDiv.appendChild(contentDiv);
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function removeLoadingIndicator() {
+            const loader = document.getElementById('loading-indicator');
+            if (loader) {
+                loader.remove();
+            }
+        }
+
+        function sendMessage() {
+            const message = userInput.value.trim();
+            
+            if (!message) {
+                return;
+            }
+
+            addMessage(message, true);
+            
+            userInput.value = '';
+            
+            sendBtn.disabled = true;
+            
+            addLoadingIndicator();
+            generateJoke(message);
+        }
+
+        function generateJoke(userMessage) {
+            let apiKey = "13d2ee51f9b4o75695t30ad14de90637";
+            
+            let prompt = userMessage;
+            let context = `You are a South African Science Joke AI. Generate funny, clever jokes about science, technology, nature, or South African topics (like load shedding, Eskom, Table Mountain, wildlife, etc.) based on the user's request. Make the joke uniquely South African in reference and relatable. Keep it concise and entertaining. Just generate the joke, no extra explanations.`;
+            
+            let apiUrl = `https://api.shecodes.io/ai/v1/generate?prompt=${encodeURIComponent(prompt)}&context=${encodeURIComponent(context)}&key=${apiKey}`;
+
+            axios.get(apiUrl)
+                .then(response => {
+                    removeLoadingIndicator();
+                    const aiResponse = addMessage('', false);
+                    
+                    new Typewriter(aiResponse, {
+                        strings: response.data.answer,
+                        autoStart: true,
+                        cursor: "",
+                        delay: 20,
+                    });
+                })
+                .catch(error => {
+                    removeLoadingIndicator();
+                    addMessage('Sorry, something went wrong! Please try again.', false);
+                    console.error('Error:', error);
+                })
+                .finally(() => {
+                    sendBtn.disabled = false;
+                    userInput.focus();
+                });
+        }
+    </script>
+</body>
+</html>
